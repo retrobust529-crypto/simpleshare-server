@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b3b8a">
+<title>SimpleShare</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0b3b8a, #3a7bd5);
+  color: white;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+header {
+  background: rgba(0,0,0,0.2);
+  padding: 20px;
+  font-size: 24px;
+  font-weight: bold;
+}
+.container {
+  margin-top: 40px;
+}
+input, button {
+  margin: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+}
+button {
+  background-color: #1e90ff;
+  color: white;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<header>SimpleShare</header>
+<div class="container">
+  <h3>Send a File</h3>
+  <input type="file" id="fileInput">
+  <button onclick="uploadFile()">Upload</button>
+  <p id="uploadResult"></p>
+
+  <h3>Receive a File</h3>
+  <input type="text" id="pinInput" placeholder="Enter PIN">
+  <button onclick="downloadFile()">Download</button>
+  <p id="downloadResult"></p>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js');
+}
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  deferredPrompt.prompt();
+});
+
+async function uploadFile() {
+  const fileInput = document.getElementById('fileInput');
+  if (!fileInput.files.length) return alert('Please select a file.');
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+
+  document.getElementById('uploadResult').innerText = 'Uploading...';
+
+  const response = await fetch('https://simpleshare-knia.onrender.com/upload', { method: 'POST', body: formData });
+  const data = await response.json();
+  document.getElementById('uploadResult').innerText = data.pin ? 'Share this PIN: ' + data.pin : 'Upload failed.';
+}
+
+async function downloadFile() {
+  const pin = document.getElementById('pinInput').value.trim();
+  if (!pin) return alert('Please enter a PIN.');
+  document.getElementById('downloadResult').innerText = 'Downloading...';
+
+  const response = await fetch('https://simpleshare-knia.onrender.com/download/' + pin);
+  if (!response.ok) {
+    document.getElementById('downloadResult').innerText = 'Invalid PIN or file not found.';
+    return;
+  }
+  const blob = await response.blob();
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'shared_file';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  document.getElementById('downloadResult').innerText = 'Download complete.';
+}
+</script>
+</body>
+</html>

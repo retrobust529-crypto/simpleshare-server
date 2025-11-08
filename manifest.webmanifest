@@ -1,0 +1,15 @@
+{
+  "name": "SimpleShare",
+  "short_name": "SimpleShare",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b3b8a",
+  "theme_color": "#0b3b8a",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
